@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Aman's Web Design CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0b0f1a;--bg2:#111827;--bg3:#1a2234;--border:#1f2d45;--border2:#2a3a55;
+  --text:#e2e8f4;--muted:#6b7fa3;
+  --teal:#06b6d4;--teal-d:#0891b2;--tealp:rgba(6,182,212,.1);--tealb:rgba(6,182,212,.2);
+  --orange:#f97316;--orangep:rgba(249,115,22,.1);
+  --green:#22c55e;--greenp:rgba(34,197,94,.1);--greenb:rgba(34,197,94,.2);
+  --red:#ef4444;--redp:rgba(239,68,68,.1);
+  --amber:#f59e0b;--amberp:rgba(245,158,11,.1);
+  --purple:#a855f7;--purplep:rgba(168,85,247,.1);
+  --blue:#3b82f6;--bluep:rgba(59,130,246,.1);
+  --r:10px;--r2:6px;--ease:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+/* Layout */
+.app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:54px 1fr;height:100vh;overflow:hidden}
+.topbar{grid-column:1/-1;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;z-index:50}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.main{overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+/* Topbar */
+.logo{font-family:"DM Mono",monospace;font-size:15px;font-weight:500;color:var(--teal);letter-spacing:-.02em;white-space:nowrap}
+.logo span{color:var(--muted)}
+.searchbox{flex:1;max-width:360px;position:relative}
+.searchbox svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.searchbox input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:7px 12px 7px 32px;color:var(--text);font-family:"DM Sans",sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.searchbox input:focus{border-color:var(--teal)}
+.searchbox input::placeholder{color:var(--muted)}
+.tbr{display:flex;gap:8px;margin-left:auto}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r2);font-family:"DM Sans",sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;line-height:1}
+.btn-t{background:var(--teal);color:#000}.btn-t:hover{background:var(--teal-d)}
+.btn-g{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-g:hover{border-color:var(--border2);color:var(--text)}
+.btn-r{background:var(--redp);color:var(--red);border:1px solid rgba(239,68,68,.2)}.btn-r:hover{background:rgba(239,68,68,.2)}
+.sm{padding:5px 10px;font-size:11.5px}.xs{padding:3px 8px;font-size:11px}
+/* Sidebar */
+.slbl{font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 8px 3px}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--r2);cursor:pointer;color:var(--muted);font-size:13px;font-weight:500;transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.ni:hover{background:var(--bg3);color:var(--text)}.ni.on{background:var(--tealp);color:var(--teal)}
+.nbadge{margin-left:auto;font-size:10px;font-weight:700;background:var(--bg3);color:var(--muted);padding:1px 6px;border-radius:20px;min-width:20px;text-align:center}
+.ni.on .nbadge{background:var(--tealb);color:var(--teal)}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ndiv{height:1px;background:var(--border);margin:6px 0}
+/* Pages */
+.page{display:none;flex-direction:column;gap:16px;animation:fi .2s ease}
+.page.on{display:flex}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+/* Section headers */
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stitle{font-size:18px;font-weight:700;line-height:1}
+.ssub{font-size:12px;color:var(--muted);margin-top:3px}
+/* Stat cards */
+.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.scard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;transition:border-color .2s,transform .15s}
+.scard:hover{border-color:var(--border2);transform:translateY(-1px)}
+.scard::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.ct::after{background:var(--teal)}.cg::after{background:var(--green)}.co::after{background:var(--orange)}.cr::after{background:var(--red)}.cp::after{background:var(--purple)}
+.slabel{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.sval{font-family:"DM Mono",monospace;font-size:30px;font-weight:500;line-height:1}
+.ssub2{font-size:11px;color:var(--muted);margin-top:5px}
+/* Alert bar */
+.abar{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:12.5px}
+.abar strong{color:var(--amber)}
+/* Table wrap */
+.tw{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ttb{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{padding:4px 11px;border-radius:20px;font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s}
+.pill:hover{border-color:var(--border2);color:var(--text)}.pill.on{background:var(--teal);border-color:var(--teal);color:#000}
+.tbw{overflow-x:auto;max-height:calc(100vh - 280px)}
+table{width:100%;border-collapse:collapse}
+thead{position:sticky;top:0;z-index:2}
+th{background:var(--bg3);padding:9px 13px;text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+th:hover{color:var(--text)}
+td{padding:10px 13px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+tr{cursor:pointer;transition:background .1s}
+.tname{font-weight:600}.tmuted{color:var(--muted);font-size:11.5px}
+.tphone a{color:var(--teal);text-decoration:none;font-family:"DM Mono",monospace;font-size:11.5px}
+.tphone a:hover{text-decoration:underline}
+.tprob{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:11.5px}
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.s-not-contacted{background:rgba(107,127,163,.1);color:var(--muted)}
+.s-called---no-answer{background:var(--bg3);color:var(--muted)}
+.s-called---not-interested{background:var(--redp);color:var(--red)}
+.s-email-sent{background:var(--tealp);color:var(--teal)}
+.s-meeting-booked{background:rgba(6,182,212,.15);color:var(--teal);border:1px solid var(--tealb)}
+.s-proposal-sent{background:var(--amberp);color:var(--amber)}
+.s-negotiating{background:var(--orangep);color:var(--orange)}
+.s-closed-won{background:var(--greenp);color:var(--green);border:1px solid var(--greenb)}
+.s-closed-lost{background:var(--redp);color:var(--red)}
+.s-follow-up-later{background:var(--purplep);color:var(--purple)}
+.i-hvac{background:var(--tealp);color:var(--teal)}.i-plumbing{background:var(--bluep);color:var(--blue)}
+.i-electrical{background:var(--amberp);color:var(--amber)}.i-roofing{background:var(--redp);color:#f87171}
+.i-cleaning{background:var(--greenp);color:var(--green)}.i-other{background:var(--bg3);color:var(--muted)}
+.w-yes{background:var(--greenp);color:var(--green)}.w-no{background:var(--redp);color:var(--red)}.w-poor-quality{background:var(--amberp);color:var(--amber)}
+/* Pipeline */
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pcol{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px;max-height:calc(100vh - 160px);overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.pch{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex-shrink:0}
+.pclbl{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pcnt{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px}
+.pcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:10px 11px;cursor:pointer;transition:all .15s}
+.pcard:hover{border-color:var(--teal);transform:translateY(-1px)}
+.pname{font-size:12px;font-weight:600;margin-bottom:3px}.pmeta{font-size:10.5px;color:var(--muted)}
+.pempty{font-size:11px;color:var(--muted);text-align:center;padding:16px 0;opacity:.5}
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(5px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.on{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;transform:translateY(14px) scale(.97);transition:transform .3s var(--ease);box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.overlay.on .modal{transform:translateY(0) scale(1)}
+.mhead{padding:20px 22px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mtitle{font-size:17px;font-weight:700}
+.mclose{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:14px;transition:all .15s}
+.mclose:hover{background:var(--border);color:var(--text)}
+.mbody{padding:0 22px 22px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{display:flex;flex-direction:column;gap:5px}.fg.s2{grid-column:span 2}
+.fg label{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:8px 11px;color:var(--text);font-family:"DM Sans",sans-serif;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(6,182,212,.1)}
+.fg select option{background:var(--bg2)}.fg textarea{resize:vertical;min-height:72px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--border);margin-top:14px}
+/* Daily Log */
+.lform{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px}
+.lftitle{font-size:13.5px;font-weight:600;margin-bottom:14px}
+.loglist{display:flex;flex-direction:column;gap:8px}
+.logcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;display:grid;grid-template-columns:110px 1fr;gap:14px;transition:border-color .15s}
+.logcard:hover{border-color:var(--border2)}
+.logdate{font-family:"DM Mono",monospace;font-size:12px;color:var(--teal)}.logtype{font-size:11px;color:var(--muted);margin-top:2px}
+.logstats{display:flex;gap:14px;flex-wrap:wrap}
+.lsi{display:flex;flex-direction:column;gap:1px}
+.lsv{font-family:"DM Mono",monospace;font-size:15px;font-weight:500}.lsl{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.lognote{font-size:11.5px;color:var(--muted);margin-top:8px;grid-column:1/-1;font-style:italic}
+/* Schedule */
+.schedwrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.schedtbl{width:100%;border-collapse:collapse}
+.schedtbl th{background:var(--bg3);padding:9px 11px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+.schedtbl th.wd{background:rgba(249,115,22,.12);color:var(--orange)}.schedtbl th.su{background:var(--purplep);color:var(--purple)}
+.schedtbl td{padding:10px 11px;border-bottom:1px solid var(--border);vertical-align:top;font-size:11.5px;line-height:1.5;white-space:pre-line}
+.schedtbl td.timecol{font-family:"DM Mono",monospace;font-size:10.5px;color:var(--teal);font-weight:500;background:var(--bg3);white-space:nowrap}
+.schedtbl td.workcell{color:var(--muted);font-style:italic;font-size:11px;text-align:center}
+.schedtbl td.wedcell{background:rgba(249,115,22,.05)}.schedtbl td.suncell{background:var(--purplep)}
+.schedtbl tr:last-child td{border-bottom:none}
+/* Income */
+.incstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.clientform{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px}
+.clientlist{display:flex;flex-direction:column;gap:8px}
+.clientcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;display:flex;align-items:center;gap:12px;transition:border-color .15s}
+.clientcard:hover{border-color:var(--border2)}
+.cicon{width:36px;height:36px;border-radius:8px;background:var(--tealp);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.cname{font-weight:600;font-size:13.5px}.cplan{font-size:11px;color:var(--muted);margin-top:1px}
+.crev{margin-left:auto;text-align:right}
+.crevval{font-family:"DM Mono",monospace;font-weight:600;color:var(--green);font-size:14.5px}.crevlbl{font-size:10px;color:var(--muted)}
+.ptable{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ptrow{display:grid;grid-template-columns:1fr auto;padding:11px 16px;border-bottom:1px solid var(--border);font-size:13px}
+.ptrow:last-child{border-bottom:none}.ptlbl{color:var(--muted)}.ptval{font-family:"DM Mono",monospace;font-weight:600;color:var(--teal)}
+.projgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.projcard{background:var(--bg2);border:1px solid var(--border);border-top:2px solid var(--green);border-radius:var(--r);padding:14px;text-align:center}
+.projmonth{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.projval{font-family:"DM Mono",monospace;font-size:16px;font-weight:500;color:var(--green)}.projsub{font-size:10px;color:var(--muted);margin-top:3px}
+/* Checklist */
+.clsec{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.clhead{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .15s}
+.clhead:hover{background:var(--bg3)}.clhtitle{font-size:13px;font-weight:600}.clprog{font-size:11px;color:var(--muted)}
+.clbar{height:3px;background:var(--border);border-radius:2px;margin-top:6px}
+.clbar-fill{height:3px;border-radius:2px;transition:width .3s}
+.clbody{border-top:1px solid var(--border)}
+.clitem{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.clitem:last-child{border-bottom:none}.clitem:hover{background:var(--bg3)}
+.clitem.done{opacity:.5}.clitem.done .cltext{text-decoration:line-through}
+.clcheck{width:17px;height:17px;border-radius:4px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.clitem.done .clcheck{background:var(--green);border-color:var(--green)}
+.cltext{font-size:12.5px;flex:1}.cltarget{font-size:10.5px;color:var(--muted);font-family:"DM Mono",monospace}
+/* Overview grid */
+.ovgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ovcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:all .15s}
+.ovcard:hover{border-color:var(--border2);transform:translateY(-1px)}
+.ovind{font-size:13px;font-weight:700;margin-bottom:10px}
+.ovstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ovsv{font-family:"DM Mono",monospace;font-size:18px;font-weight:500}.ovsl{font-size:10px;color:var(--muted);margin-top:1px}
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:11px 16px;font-size:12.5px;font-weight:500;z-index:999;transform:translateY(60px);opacity:0;transition:all .3s var(--ease);max-width:300px;box-shadow:0 4px 24px rgba(0,0,0,.4)}
+.toast.show{transform:translateY(0);opacity:1}.toast.ok{border-left:3px solid var(--green)}.toast.err{border-left:3px solid var(--red)}
+/* Empty */
+.empty{text-align:center;padding:40px 20px}.eico{font-size:36px;margin-bottom:10px}.etitle{font-size:14px;font-weight:600;margin-bottom:4px}.esub{font-size:12px;color:var(--muted)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:none}.srow,.ovgrid{grid-template-columns:1fr 1fr}.pipeline{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr}.fg.s2{grid-column:span 1}.projgrid{grid-template-columns:repeat(3,1fr)}.incstats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="topbar">
+  <div class="logo">aman<span>.crm</span></div>
+  <div class="searchbox">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search leads… (Ctrl+K)"/>
+  </div>
+  <div class="tbr">
+    <button class="btn btn-g sm" onclick="exportCSV()">⬇ Export</button>
+    <button class="btn btn-t sm" onclick="openAdd()">+ Add Lead</button>
+  </div>
+</header>
+
+<nav class="sidebar">
+  <div class="slbl">Pages</div>
+  <button class="ni on" onclick="go('dashboard',this)">📊 Dashboard</button>
+  <button class="ni" onclick="go('leads',this)">👥 All Leads <span class="nbadge" id="nb-all">67</span></button>
+  <button class="ni" onclick="go('pipeline',this)">📈 Pipeline</button>
+  <button class="ni" onclick="go('schedule',this)">📆 Schedule</button>
+  <button class="ni" onclick="go('log',this)">📅 Daily Log</button>
+  <button class="ni" onclick="go('income',this)">💰 Income</button>
+  <button class="ni" onclick="go('checklist',this)">✅ Checklist</button>
+  <div class="ndiv"></div>
+  <div class="slbl">Industries</div>
+  <button class="ni" onclick="indFil('HVAC',this)"><span class="dot" style="background:var(--teal)"></span>🌡️ HVAC <span class="nbadge" id="nb-h">4</span></button>
+  <button class="ni" onclick="indFil('Plumbing',this)"><span class="dot" style="background:var(--blue)"></span>🔧 Plumbing <span class="nbadge" id="nb-p">10</span></button>
+  <button class="ni" onclick="indFil('Electrical',this)"><span class="dot" style="background:var(--amber)"></span>⚡ Electrical <span class="nbadge" id="nb-e">6</span></button>
+  <button class="ni" onclick="indFil('Roofing',this)"><span class="dot" style="background:var(--red)"></span>🏠 Roofing <span class="nbadge" id="nb-r">47</span></button>
+  <div class="ndiv"></div>
+  <div class="slbl">Quick Filters</div>
+  <button class="ni" onclick="qFil('Meeting Booked',this)">🤝 Meetings</button>
+  <button class="ni" onclick="qFil('Closed Won',this)">🏆 Won</button>
+  <button class="ni" onclick="qFil('no-website',this)">🚫 No Website</button>
+  <button class="ni" onclick="qFil('follow-up',this)">⏰ Follow-Ups Due</button>
+</nav>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page on" id="pg-dashboard">
+  <div class="sh"><div><div class="stitle" id="dgreet">Good morning, Aman 👋</div><div class="ssub" id="ddate"></div></div></div>
+  <div id="dalerts" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="srow">
+    <div class="scard ct"><div class="slabel">Total Leads</div><div class="sval" id="ds-total">67</div><div class="ssub2">4 industries</div></div>
+    <div class="scard cg"><div class="slabel">Clients Won</div><div class="sval" id="ds-won">0</div><div class="ssub2" id="ds-rev">$0 revenue</div></div>
+    <div class="scard co"><div class="slabel">Meetings Booked</div><div class="sval" id="ds-meet">0</div><div class="ssub2">active pipeline</div></div>
+    <div class="scard cr"><div class="slabel">No Website</div><div class="sval" id="ds-noweb">0</div><div class="ssub2">easiest pitch targets</div></div>
+  </div>
+  <div class="sh"><div class="stitle" style="font-size:15px">🔥 Priority Leads</div></div>
+  <div class="tw"><div class="tbw"><table><thead><tr><th>Business</th><th>Industry</th><th>Phone</th><th>Problem</th><th>Status</th><th>Action</th></tr></thead><tbody id="priority-tb"></tbody></table></div></div>
+  <div class="sh"><div class="stitle" style="font-size:15px">📊 Industry Overview</div></div>
+  <div class="ovgrid" id="ovgrid"></div>
+</div>
+
+<!-- ALL LEADS -->
+<div class="page" id="pg-leads">
+  <div class="sh"><div><div class="stitle">All Leads</div><div class="ssub" id="leads-sub"></div></div><button class="btn btn-t sm" onclick="openAdd()">+ Add Lead</button></div>
+  <div class="tw">
+    <div class="ttb">
+      <div class="pills" id="stat-pills">
+        <button class="pill on" onclick="setPill('all',this)">All</button>
+        <button class="pill" onclick="setPill('Not Contacted',this)">Not Contacted</button>
+        <button class="pill" onclick="setPill('Meeting Booked',this)">Meeting Booked</button>
+        <button class="pill" onclick="setPill('Proposal Sent',this)">Proposal Sent</button>
+        <button class="pill" onclick="setPill('Closed Won',this)">Won</button>
+        <button class="pill" onclick="setPill('Closed Lost',this)">Lost</button>
+        <button class="pill" onclick="setPill('Follow Up Later',this)">Follow Up</button>
+      </div>
+    </div>
+    <div class="tbw">
+      <table>
+        <thead><tr>
+          <th onclick="srt('name')">Business ↕</th>
+          <th onclick="srt('industry')">Industry ↕</th>
+          <th>Phone</th>
+          <th onclick="srt('hasWebsite')">Website ↕</th>
+          <th>Problem</th>
+          <th onclick="srt('status')">Status ↕</th>
+          <th onclick="srt('followUp')">Follow-Up ↕</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody id="leads-tb"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE -->
+<div class="page" id="pg-pipeline">
+  <div class="sh"><div class="stitle">Pipeline</div></div>
+  <div class="pipeline" id="pipe-board"></div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="page" id="pg-schedule">
+  <div class="sh"><div><div class="stitle">Weekly Schedule</div><div class="ssub">Your 9-to-5 + side hustle structure. Wednesday is your POWER DAY ⚡</div></div></div>
+  <div class="schedwrap" style="overflow-x:auto"><table class="schedtbl" id="schedtbl"></table></div>
+</div>
+
+<!-- DAILY LOG -->
+<div class="page" id="pg-log">
+  <div class="sh"><div class="stitle">Daily Log</div></div>
+  <div class="lform">
+    <div class="lftitle">📝 Log Today's Activity</div>
+    <div class="fgrid">
+      <div class="fg"><label>Date</label><input type="date" id="log-date"/></div>
+      <div class="fg"><label>Activity Type</label><select id="log-type"><option>Cold Calls</option><option>In-Person Visits</option><option>Follow-Ups</option><option>Building/Design</option><option>Wednesday Power Day</option><option>Admin</option><option>Rest Day</option></select></div>
+      <div class="fg"><label>Leads Contacted</label><input type="number" id="log-leads" min="0" value="0"/></div>
+      <div class="fg"><label>Calls Made</label><input type="number" id="log-calls" min="0" value="0"/></div>
+      <div class="fg"><label>Meetings Booked</label><input type="number" id="log-meet" min="0" value="0"/></div>
+      <div class="fg"><label>Visits Done</label><input type="number" id="log-visits" min="0" value="0"/></div>
+      <div class="fg"><label>Clients Closed</label><input type="number" id="log-closed" min="0" value="0"/></div>
+      <div class="fg"><label>Revenue Earned ($)</label><input type="number" id="log-rev" min="0" value="0"/></div>
+      <div class="fg s2"><label>Notes</label><textarea id="log-notes" placeholder="What happened today? Wins, objections, follow-ups…"></textarea></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+      <button class="btn btn-t" onclick="saveLog()">Save Log Entry</button>
+      <div class="ssub" id="log-totals"></div>
+    </div>
+  </div>
+  <div class="sh"><div class="stitle" style="font-size:15px">Log History</div></div>
+  <div class="loglist" id="log-list"></div>
+</div>
+
+<!-- INCOME -->
+<div class="page" id="pg-income">
+  <div class="sh"><div class="stitle">Income Tracker</div></div>
+  <div class="incstats">
+    <div class="scard cg"><div class="slabel">Total Revenue</div><div class="sval" id="inc-total">$0</div><div class="ssub2">all time</div></div>
+    <div class="scard ct"><div class="slabel">Monthly Recurring</div><div class="sval" id="inc-rec">$0/mo</div><div class="ssub2" id="inc-rec-sub">0 retainers</div></div>
+    <div class="scard cp"><div class="slabel">Projected Annual</div><div class="sval" id="inc-annual">$0</div><div class="ssub2">from retainers × 12</div></div>
+  </div>
+  <div class="sh"><div class="stitle" style="font-size:15px">Pricing Reference</div></div>
+  <div class="ptable">
+    <div class="ptrow"><span class="ptlbl">One-Time Build</span><span class="ptval">$599 CAD</span></div>
+    <div class="ptrow"><span class="ptlbl">Monthly Retainer (hosting + edits)</span><span class="ptval">$79/mo CAD</span></div>
+    <div class="ptrow"><span class="ptlbl">Monthly + SEO</span><span class="ptval">$149/mo CAD</span></div>
+    <div class="ptrow"><span class="ptlbl">Deposit on one-time build</span><span class="ptval">50% upfront</span></div>
+    <div class="ptrow"><span class="ptlbl">GBP Management</span><span class="ptval">$149–$299/mo</span></div>
+    <div class="ptrow"><span class="ptlbl">Review Generation</span><span class="ptval">$99–$199/mo</span></div>
+  </div>
+  <div class="sh"><div class="stitle" style="font-size:15px">6-Month Projections</div></div>
+  <div class="projgrid" id="projgrid"></div>
+  <div class="sh"><div class="stitle" style="font-size:15px">Add New Client</div></div>
+  <div class="clientform">
+    <div class="fgrid">
+      <div class="fg"><label>Client Name</label><input type="text" id="cin-name" placeholder="Business name"/></div>
+      <div class="fg"><label>Date Signed</label><input type="date" id="cin-date"/></div>
+      <div class="fg"><label>Plan Type</label><select id="cin-plan"><option>One-Time ($599)</option><option>Monthly ($79/mo)</option><option>Monthly + SEO ($149/mo)</option><option>GBP Management</option><option>Review Generation</option><option>Custom</option></select></div>
+      <div class="fg"><label>Amount ($)</label><input type="number" id="cin-amount" min="0" placeholder="0"/></div>
+      <div class="fg s2"><label>Notes</label><input type="text" id="cin-notes" placeholder="e.g. HVAC client, upsell potential for SEO in 3 months"/></div>
+    </div>
+    <div style="margin-top:14px"><button class="btn btn-t" onclick="addClient()">Add Client</button></div>
+  </div>
+  <div class="sh"><div class="stitle" style="font-size:15px">Active Clients</div></div>
+  <div class="clientlist" id="client-list"></div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="page" id="pg-checklist">
+  <div class="sh">
+    <div><div class="stitle">Daily Checklist</div><div class="ssub">Ticks reset each new day automatically</div></div>
+    <button class="btn btn-g sm" onclick="resetCL()">↺ Reset Today</button>
+  </div>
+  <div id="cl-container"></div>
+</div>
+
+</main>
+</div>
+
+<!-- LEAD MODAL -->
+<div class="overlay" id="lead-modal" onclick="if(event.target===this)closeMod()">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mtitle" id="modal-title">Add Lead</div>
+      <button class="mclose" onclick="closeMod()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="fg s2"><label>Business Name *</label><input type="text" id="f-name" placeholder="e.g. Abundant Air Inc."/></div>
+        <div class="fg"><label>Owner Name</label><input type="text" id="f-owner" placeholder="e.g. Barrett Ferguson"/></div>
+        <div class="fg"><label>Phone</label><input type="tel" id="f-phone" placeholder="(204) 000-0000"/></div>
+        <div class="fg"><label>Email</label><input type="email" id="f-email" placeholder="owner@business.com"/></div>
+        <div class="fg"><label>Industry</label>
+          <select id="f-ind"><option>HVAC</option><option>Plumbing</option><option>Electrical</option><option>Roofing</option><option>Cleaning</option><option>Landscaping</option><option>Painting</option><option>Auto Repair</option><option>Other</option></select>
+        </div>
+        <div class="fg"><label>Has Website?</label>
+          <select id="f-web"><option>No</option><option>Yes</option><option>Poor Quality</option></select>
+        </div>
+        <div class="fg"><label>Status</label>
+          <select id="f-stat"><option>Not Contacted</option><option>Called - No Answer</option><option>Called - Not Interested</option><option>Email Sent</option><option>Meeting Booked</option><option>Proposal Sent</option><option>Negotiating</option><option>Closed Won</option><option>Closed Lost</option><option>Follow Up Later</option></select>
+        </div>
+        <div class="fg"><label>Contact Method</label>
+          <select id="f-meth"><option value=""></option><option>Cold Call</option><option>In-Person</option><option>Email</option><option>Referral</option><option>LinkedIn</option></select>
+        </div>
+        <div class="fg"><label>Date Contacted</label><input type="date" id="f-date"/></div>
+        <div class="fg"><label>Follow-Up Date</label><input type="date" id="f-fup"/></div>
+        <div class="fg"><label>Revenue ($)</label><input type="number" id="f-rev" min="0" placeholder="0"/></div>
+        <div class="fg"><label>Priority</label>
+          <select id="f-pri"><option>Normal</option><option>High</option><option>Low</option></select>
+        </div>
+        <div class="fg s2"><label>Main Problem Identified</label><input type="text" id="f-prob" placeholder="e.g. Not ranking for HVAC repair Winnipeg"/></div>
+        <div class="fg s2"><label>Notes</label><textarea id="f-notes" placeholder="Call notes, objections, next steps…"></textarea></div>
+      </div>
+      <div class="mfoot">
+        <button class="btn btn-g" onclick="closeMod()">Cancel</button>
+        <button class="btn btn-r xs" id="del-btn" style="display:none" onclick="delLead()">Delete</button>
+        <button class="btn btn-t" onclick="saveLead()">Save Lead</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const SEED = [{"id": 1, "name": "Abundant Air Inc.", "owner": "Barrett Ferguson", "phone": "(204) 306-5257", "email": "abundantairwpg@gmail.com", "industry": "HVAC", "hasWebsite": "Yes", "problem": "Not ranking for HVAC repair / duplicate content / two phone numbers", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 2, "name": "Noris Heating", "owner": "", "phone": "(204) 775-7249", "email": "", "industry": "HVAC", "hasWebsite": "Yes", "problem": "Outdated design / broken CTAs / weak SEO", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 3, "name": "Fern's Heating", "owner": "", "phone": "", "email": "", "industry": "HVAC", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 4, "name": "Vault Mechanical", "owner": "", "phone": "", "email": "", "industry": "HVAC", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 5, "name": "HomeWave Plumbing", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 6, "name": "Lindenwoods Plumbing", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 7, "name": "Platinum Plumbing", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 8, "name": "Affordable Plumbers", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — price-focused name, zero presence", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 9, "name": "Winnipeg Drain Master", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 10, "name": "AK8 Plumbing Inc.", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 11, "name": "Condie Plumbing", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 12, "name": "R Jacobs Plumbing", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 13, "name": "Kawakami & Gilchrist", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 14, "name": "Zaner Plumbing", "owner": "", "phone": "", "email": "", "industry": "Plumbing", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 15, "name": "Madsen Electric", "owner": "", "phone": "", "email": "", "industry": "Electrical", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 16, "name": "DDC Electrical", "owner": "", "phone": "", "email": "", "industry": "Electrical", "hasWebsite": "No", "problem": "No website — professional name, zero presence", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 17, "name": "Tri Power Electric", "owner": "", "phone": "", "email": "", "industry": "Electrical", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 18, "name": "WireManWPG", "owner": "", "phone": "", "email": "", "industry": "Electrical", "hasWebsite": "No", "problem": "Modern name but zero web presence", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 19, "name": "Wiebe Electric", "owner": "", "phone": "", "email": "", "industry": "Electrical", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 20, "name": "Doug Fyfe Electric", "owner": "", "phone": "", "email": "", "industry": "Electrical", "hasWebsite": "No", "problem": "No website — completely invisible on Google", "dateContacted": "", "method": "", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 21, "name": "Chateau Roofing & Siding Ltd.", "owner": "", "phone": "(204) 989-5555", "email": "", "industry": "Roofing", "hasWebsite": "No", "problem": "No website — 10 reviews, 4.0 stars, active business missing from Google", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 22, "name": "Unger Roofing Winnipeg Ltd", "owner": "", "phone": "(204) 233-0002", "email": "", "industry": "Roofing", "hasWebsite": "No", "problem": "No website — 15 reviews, 4.1 stars, relying on word of mouth only", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 23, "name": "Great Plains Roofing", "owner": "", "phone": "(204) 261-6976", "email": "", "industry": "Roofing", "hasWebsite": "No", "problem": "No website — 5 reviews, 4.2 stars, invisible on Google", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 24, "name": "Hot Shot Roofing and Construction", "owner": "", "phone": "(204) 654-2245", "email": "", "industry": "Roofing", "hasWebsite": "No", "problem": "No website — 4 reviews, 4.0 stars, no web presence at all", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 25, "name": "Ideal Roofing", "owner": "", "phone": "(431) 275-3325", "email": "", "industry": "Roofing", "hasWebsite": "No", "problem": "No website — 2 reviews, 5.0 stars, very new but active", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "High"}, {"id": 26, "name": "Adamson Roofing LTD.", "owner": "", "phone": "(204) 612-1203", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "Only 1 review — needs review generation system urgently", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 27, "name": "Above Code Exteriors", "owner": "", "phone": "(204) 998-0300", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "Only 6 reviews at 3.2 stars — reputation management needed", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 28, "name": "Dr.Roof Inc", "owner": "", "phone": "(204) 453-5553", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "Only 5 reviews at 4.2 stars — GBP management + review generation", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 29, "name": "UA Roofing", "owner": "", "phone": "(204) 330-5934", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "Only 7 reviews at 5.0 stars — strong rating but needs more volume", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 30, "name": "Civic Roofing Inc.", "owner": "", "phone": "(204) 899-6402", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "Only 8 reviews at 3.8 stars — low score, needs reputation help", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 31, "name": "Transcona Roofing", "owner": "", "phone": "(204) 233-3716", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "59 reviews, 4.3 stars — audit site for SEO gaps and speed issues", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 32, "name": "Atlas Roofing Ltd", "owner": "", "phone": "(204) 663-6671", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "54 reviews, 4.9 stars — strong rep, check for SEO / ranking gaps", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 33, "name": "XACT Roof & Renovation Ltd.", "owner": "", "phone": "(204) 338-8900", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "36 reviews, 4.8 stars — audit for conversion and SEO improvements", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 34, "name": "Antonyshyn Roofing", "owner": "", "phone": "(204) 801-4666", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "116 reviews, 4.9 stars — strong brand, pitch SEO / landing pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 35, "name": "All Weather Exteriors", "owner": "", "phone": "(204) 510-2959", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "102 reviews, 4.9 stars — running Google Ads (UTM params in URL)", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 36, "name": "Normandeau Roofing Ltd.", "owner": "", "phone": "(204) 654-3222", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "23 reviews, 3.8 stars — low score, website + reputation pitch", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 37, "name": "Winnipeg Roofers Inc", "owner": "", "phone": "(204) 930-3852", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "125 reviews, 5.0 stars — very strong, check competitor gap angles", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 38, "name": "Cover Tight Roofing & Exteriors", "owner": "", "phone": "(204) 290-8540", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "140 reviews, 5.0 stars — strong brand, pitch SEO content pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 39, "name": "Norwin Roofing Ltd", "owner": "", "phone": "(204) 338-9386", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "23 reviews, 3.3 stars — weak score, needs website + reputation work", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 40, "name": "Power Roofing", "owner": "", "phone": "(204) 477-6937", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "39 reviews, 3.9 stars — below 4.0, reputation management pitch", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 41, "name": "Dakota Exteriors", "owner": "", "phone": "(204) 951-9634", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "35 reviews, 4.7 stars — good rating, check SEO ranking gaps", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 42, "name": "Above All Roofing & Exteriors Inc.", "owner": "", "phone": "(204) 999-4674", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "217 reviews, 4.5 stars — large operation, pitch landing pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 43, "name": "Storm Pro Exteriors", "owner": "", "phone": "(204) 509-6744", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "28 reviews, 4.3 stars — running Google Ads, pitch landing page", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 44, "name": "Integrity Roofing", "owner": "", "phone": "(204) 392-3237", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "266 reviews, 4.9 stars — strong brand, pitch SEO neighbourhood pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 45, "name": "Pristine Roofing & Siding", "owner": "", "phone": "(204) 237-7663", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "222 reviews, 4.5 stars — established, check website speed / SEO", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 46, "name": "Advanced Level Roofing", "owner": "", "phone": "(866) 334-3705", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "112 reviews, 4.3 stars — running Google Ads (UTM params), pitch landing page", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 47, "name": "Charleswood Roofing & Exteriors", "owner": "", "phone": "(204) 505-3051", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "133 reviews, 4.7 stars — strong local brand, pitch SEO content", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 48, "name": "Zega Roofing", "owner": "", "phone": "(204) 997-2697", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "95 reviews, 4.9 stars — strong rep, audit for SEO and speed", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 49, "name": "RonOvations LTD", "owner": "", "phone": "(431) 444-4442", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "67 reviews, 4.9 stars — excellent rating, pitch neighbourhood pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 50, "name": "G & G Roofing And Renovations", "owner": "", "phone": "(204) 809-9069", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "37 reviews, 5.0 stars — strong, check SEO for renovation keywords", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 51, "name": "Denali Exteriors", "owner": "", "phone": "(204) 588-1959", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "44 reviews, 4.8 stars — good brand, pitch SEO + landing pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 52, "name": "All Seasons Roofing & Renovations", "owner": "", "phone": "(204) 777-7663", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "56 reviews, 4.5 stars — check website speed and SEO ranking gaps", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 53, "name": "Agassiz Roofing", "owner": "", "phone": "(204) 975-9426", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "32 reviews, 4.9 stars — strong rating, pitch Google Business management", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 54, "name": "M&M Roofing & Exteriors", "owner": "", "phone": "(204) 783-7663", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "34 reviews, 4.9 stars — running UTM tracking, pitch SEO + landing page", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 55, "name": "Trudel Roofing Ltd.", "owner": "", "phone": "(204) 232-3360", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "34 reviews, 4.8 stars — solid brand, audit for SEO gaps", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 56, "name": "547 Renovations Roofing Specialists", "owner": "", "phone": "(204) 336-0100", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "102 reviews, 4.6 stars — established, pitch neighbourhood landing pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 57, "name": "La Salle Roofing", "owner": "", "phone": "(204) 509-3392", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "22 reviews, 5.0 stars — perfect score, needs more volume + SEO", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 58, "name": "All City Exteriors Ltd", "owner": "", "phone": "(204) 254-4767", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "8 reviews, 4.0 stars — very low review count, pitch review generation", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 59, "name": "AULNEAU ROOFING Inc.", "owner": "", "phone": "(204) 441-8217", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "60 reviews, 4.9 stars — strong brand, pitch SEO content pages", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 60, "name": "FORLIFE NICA ROOFING", "owner": "", "phone": "(204) 808-5488", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "34 reviews, 5.0 stars — perfect score, check SEO / ranking gaps", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 61, "name": "Oakwood Roofing & Sheet Metal Co.", "owner": "", "phone": "(204) 237-8361", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "35 reviews, 4.3 stars — older company, likely outdated website", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 62, "name": "Canadian Crafted Roofing And Renovations", "owner": "", "phone": "(204) 221-7663", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "29 reviews, 5.0 stars — multi-service, pitch full website redesign", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 63, "name": "Winnipeg Superior Roofing", "owner": "", "phone": "(431) 293-7663", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "8 reviews, 4.5 stars — low review count, pitch review generation", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 64, "name": "Lance Roofing Ltd.", "owner": "", "phone": "(204) 237-9001", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "23 reviews, 3.1 stars — lowest score in list, needs reputation rescue", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 65, "name": "Matula Roofing", "owner": "", "phone": "(204) 951-0464", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "6 reviews, 4.3 stars — very low count, pitch review generation", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 66, "name": "ADA Roofing and Overhead doors", "owner": "", "phone": "(431) 996-6232", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "15 reviews, 5.0 stars — strong score, needs more review volume", "dateContacted": "", "method": "Phone", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}, {"id": 67, "name": "Dakota Exteriors", "owner": "", "phone": "(204) 951-9634", "email": "", "industry": "Roofing", "hasWebsite": "Yes", "problem": "35 reviews, 4.7 stars — multi-service, pitch SEO for all categories", "dateContacted": "", "method": "Cold Call", "followUp": "", "revenue": 0, "status": "Not Contacted", "notes": "", "priority": "Normal"}];
+const SCHED = [{"time": "7:00–8:30 AM", "mon": "📋 Research
+10 leads prep
+Check Google ranks", "tue": "📧 Follow-Ups
+Send PDFs
+Confirm meetings", "wed": "🎯 Final Prep
+Review notes
+Test sample sites
+Print PDFs", "thu": "📧 Follow-Ups
+Email leads
+Update tracker", "fri": "📊 Week Review
+Update tracker
+Set reminders", "sat": "—", "sun": "—"}, {"time": "9:00 AM–12 PM", "mon": "WORK", "tue": "WORK", "wed": "🚶 Visits x3
+Warm leads
+Bring PDF
+Close or follow-up", "thu": "WORK", "fri": "WORK", "sat": "—", "sun": "🛠 Build Day
+Industry templates
+HVAC / Plumbing
+Electrical"}, {"time": "12:00–1:00 PM", "mon": "WORK", "tue": "WORK", "wed": "☕ Debrief
+Note objections
+Update tracker", "thu": "WORK", "fri": "WORK", "sat": "—", "sun": "🛠 Customise
+Sites for confirmed
+prospects"}, {"time": "1:00–4:00 PM", "mon": "WORK", "tue": "WORK", "wed": "🚶 More Visits
+Cold walk-ins
+2–3 more visits", "thu": "WORK", "fri": "WORK", "sat": "—", "sun": "📝 Prep Week
+Batch research
+Email templates"}, {"time": "4:00–5:00 PM", "mon": "WORK", "tue": "WORK", "wed": "📞 Calls
+Missed businesses
+5–8 calls", "thu": "WORK", "fri": "WORK", "sat": "—", "sun": "📚 Learn
+1 YouTube video
+1 article"}, {"time": "6:00–8:00 PM", "mon": "📞 Cold Calls
+10 calls
+90-sec script
+Book Wed visits", "tue": "🛠 Build
+Customise template
+for Wed prospects", "wed": "📧 Follow-Ups
+Email everyone met
+Send PDFs", "thu": "📞 Cold Calls
+10 calls
+New batch
+Book next Wed", "fri": "📞 Cold Calls
+Fill pipeline
+Or email outreach", "sat": "📋 Admin
+30 min max
+Send invoices", "sun": "—"}, {"time": "8:00–10:00 PM", "mon": "🛠 Optional
+Refine templates
+or research", "tue": "📧 Outreach
+Personalised emails
+to unreached leads", "wed": "📋 Plan
+Review tracker
+Prioritise visits", "thu": "🛠 Optional
+Customise sites
+for prospects", "fri": "🧘 Rest
+Recharge for
+next Wednesday", "sat": "—", "sun": "—"}];
+const CL = [{"section": "EVERY MORNING (7:00–8:30 AM)", "color": "#06b6d4", "items": [{"task": "Research 10 new leads — note 1 specific problem each", "target": "10 leads"}, {"task": "Check Google ranking for each lead (2 search terms)", "target": "10 mins"}, {"task": "Review follow-ups due today from tracker", "target": "5 mins"}, {"task": "Confirm any meetings scheduled for today", "target": "2 mins"}, {"task": "Charge laptop — load sample site on browser", "target": "Before calls"}]}, {"section": "EVENING CALLS (6:00–8:00 PM) — MON, TUE, THU, FRI", "color": "#06b6d4", "items": [{"task": "Make 10 cold calls using 90-second script", "target": "10 calls"}, {"task": "Goal: book Wednesday in-person visits", "target": "2+ bookings"}, {"task": "Send pitch PDF to every interested lead", "target": "Same evening"}, {"task": "Follow up on 'think about it' leads (exactly 3 days later)", "target": "3 calls"}, {"task": "Update Lead Tracker after every call", "target": "10 mins"}]}, {"section": "WEDNESDAY POWER DAY ⚡", "color": "#f97316", "items": [{"task": "Test sample site live on phone before leaving", "target": "5 mins"}, {"task": "Print pitch PDFs — one per visit", "target": "Before visit"}, {"task": "Do Google search demo on THEIR phone, not yours", "target": "Per visit"}, {"task": "Ask for Barrett / owner by name — don't leave a message", "target": "Walk-in tip"}, {"task": "Get deposit before leaving if they say yes ($300 e-transfer)", "target": "Same visit"}, {"task": "Send thank-you email within 1 hour of each visit", "target": "Same day"}, {"task": "Update Lead Tracker status for every visit", "target": "Evening"}, {"task": "Log activity in 📅 Daily Log sheet", "target": "Evening"}]}, {"section": "SUNDAY BUILD DAY 🛠", "color": "#a855f7", "items": [{"task": "Build or improve 1 industry template (HVAC/Plumbing/Electrical)", "target": "2–3 hrs"}, {"task": "Customise sites for confirmed Wednesday prospects", "target": "90 min each"}, {"task": "Test all client sites — check forms work", "target": "30 mins"}, {"task": "Batch research next week's leads", "target": "30 mins"}, {"task": "Watch 1 YouTube video (web design / sales / SEO)", "target": "30 mins"}, {"task": "Review weekly numbers — log in Income Tracker", "target": "20 mins"}]}, {"section": "EVERY FRIDAY — WEEKLY REVIEW", "color": "#22c55e", "items": [{"task": "Count total leads contacted this week", "target": "Target: 50"}, {"task": "Count meetings booked", "target": "Target: 5"}, {"task": "Count clients closed", "target": "Target: 1"}, {"task": "Send all outstanding invoices via Wave", "target": "10 mins"}, {"task": "Set follow-up reminders in phone for next week", "target": "10 mins"}, {"task": "Confirm all next Wednesday visits", "target": "5 mins"}]}];
+const PROJ = [{"month": "Month 1", "total": 1356, "builds": 2, "retainers": 2}, {"month": "Month 2", "total": 1742, "builds": 2, "retainers": 5}, {"month": "Month 3", "total": 2806, "builds": 3, "retainers": 9}, {"month": "Month 4", "total": 3420, "builds": 3, "retainers": 13}, {"month": "Month 5", "total": 4712, "builds": 4, "retainers": 18}, {"month": "Month 6", "total": 5554, "builds": 4, "retainers": 23}];
+const LOG_SEED = [{"date": "Fri 20 Mar", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 21 Mar", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 22 Mar", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 23 Mar", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 24 Mar", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 25 Mar", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 26 Mar", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 27 Mar", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 28 Mar", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 29 Mar", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 30 Mar", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 31 Mar", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 01 Apr", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 02 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 03 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 04 Apr", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 05 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 06 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 07 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 08 Apr", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 09 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 10 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 11 Apr", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 12 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 13 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 14 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 15 Apr", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 16 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 17 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 18 Apr", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 19 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 20 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 21 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 22 Apr", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 23 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 24 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 25 Apr", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 26 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 27 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 28 Apr", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 29 Apr", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 30 Apr", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 01 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 02 May", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 03 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 04 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 05 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 06 May", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 07 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 08 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 09 May", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 10 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 11 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 12 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 13 May", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 14 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 15 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 16 May", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 17 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 18 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 19 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 20 May", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 21 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 22 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 23 May", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 24 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 25 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 26 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 27 May", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 28 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 29 May", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 30 May", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 31 May", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 01 Jun", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 02 Jun", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 03 Jun", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 04 Jun", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 05 Jun", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 06 Jun", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 07 Jun", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 08 Jun", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 09 Jun", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 10 Jun", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Thu 11 Jun", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Fri 12 Jun", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sat 13 Jun", "type": "Admin", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Sun 14 Jun", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Mon 15 Jun", "type": "Cold Calls", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Tue 16 Jun", "type": "Building/Design", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "Wed 17 Jun", "type": "Wednesday Power Day", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}, {"date": "TOTALS (all 90 days)", "type": "", "leads": 0, "calls": 0, "meetings": 0, "visits": 0, "closed": 0, "revenue": 0, "notes": ""}];
+
+// ── STORAGE ───────────────────────────────────────────
+const get = (k,d) => { try { const v=localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const set = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+// On first load, seed leads from Excel. Preserve existing data.
+// Smart init: use stored data only if it has leads, otherwise use SEED
+const _stored = get('crm_leads3', []);
+let leads = (_stored && _stored.length > 0) ? _stored : JSON.parse(JSON.stringify(SEED));
+// Also save seed to storage if it was empty so future loads are fast
+if (!_stored || _stored.length === 0) { set('crm_leads3', leads); }
+let logData = get('crm_log3',     []);
+let clients = get('crm_clients3', []);
+let checks  = get('crm_checks3',  {});
+
+// State
+let editId=null, curPage='dashboard', indF='all', statF='all', sortK='name', sortD=1, searchQ='';
+
+// ── HELPERS ───────────────────────────────────────────
+const today   = () => new Date().toISOString().slice(0,10);
+const fmt$    = n  => '$' + Number(n||0).toLocaleString('en-CA');
+const fmtDate = d  => d ? new Date(d+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'}) : '—';
+const sc      = s  => 's-' + (s||'').toLowerCase().replace(/[\s\/]+/g,'-');
+const ic      = i  => 'i-' + (i||'other').toLowerCase();
+const wc      = w  => 'w-' + (w||'').toLowerCase().replace(' ','-');
+const iEmoji  = i  => ({HVAC:'🌡️',Plumbing:'🔧',Electrical:'⚡',Roofing:'🏠',Cleaning:'🧹',Landscaping:'🌿',Painting:'🎨','Auto Repair':'🔩'}[i]||'📋');
+const esc     = s  => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast-el');
+  el.textContent = msg; el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function filtered() {
+  return leads.filter(l => {
+    if (indF !== 'all' && l.industry !== indF) return false;
+    if (statF === 'no-website') return l.hasWebsite === 'No';
+    if (statF === 'follow-up') { const t=today(); return l.followUp && l.followUp <= t && !['Closed Won','Closed Lost'].includes(l.status); }
+    if (statF !== 'all' && l.status !== statF) return false;
+    if (searchQ) {
+      const q = searchQ.toLowerCase();
+      return [l.name,l.owner,l.phone,l.industry,l.problem,l.status,l.notes].some(v=>(v||'').toLowerCase().includes(q));
+    }
+    return true;
+  }).sort((a,b) => {
+    const av=(a[sortK]||'').toString().toLowerCase(), bv=(b[sortK]||'').toString().toLowerCase();
+    return av<bv ? -sortD : av>bv ? sortD : 0;
+  });
+}
+
+// ── NAVIGATION ────────────────────────────────────────
+function go(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('pg-'+page).classList.add('on');
+  if(el) el.classList.add('on');
+  curPage=page; indF='all'; statF='all'; render();
+}
+function indFil(ind, el) {
+  indF=ind; statF='all'; searchQ='';
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(el) el.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-leads').classList.add('on');
+  curPage='leads'; render();
+}
+function qFil(f, el) {
+  statF=f; indF='all'; searchQ='';
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(el) el.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-leads').classList.add('on');
+  curPage='leads'; render();
+}
+function setPill(s, el) {
+  statF=s;
+  document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('on');p.style='';});
+  el.classList.add('on');
+  render();
+}
+function srt(k) { if(sortK===k) sortD*=-1; else { sortK=k; sortD=1; } render(); }
+
+// ── RENDER DASHBOARD ──────────────────────────────────
+function rDash() {
+  const hr = new Date().getHours();
+  document.getElementById('dgreet').textContent = (hr<12?'Good morning':hr<17?'Good afternoon':'Good evening') + ', Aman 👋';
+  document.getElementById('ddate').textContent = new Date().toLocaleDateString('en-CA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('ds-total').textContent = leads.length;
+  const won = leads.filter(l=>l.status==='Closed Won');
+  document.getElementById('ds-won').textContent  = won.length;
+  document.getElementById('ds-rev').textContent  = fmt$(won.reduce((a,l)=>a+(l.revenue||0),0)) + ' revenue';
+  document.getElementById('ds-meet').textContent = leads.filter(l=>l.status==='Meeting Booked').length;
+  document.getElementById('ds-noweb').textContent= leads.filter(l=>l.hasWebsite==='No').length;
+  // Follow-up alerts
+  const t = today();
+  const due = leads.filter(l=>l.followUp&&l.followUp<=t&&!['Closed Won','Closed Lost'].includes(l.status));
+  document.getElementById('dalerts').innerHTML = due.slice(0,3).map(l=>`
+    <div class="abar">⏰ <span><strong>Follow-up due:</strong> ${esc(l.name)} — ${esc((l.problem||'').slice(0,60))}…</span>
+    <button class="btn btn-g xs" onclick="openEdit(${l.id})" style="margin-left:auto">Update</button></div>`).join('');
+  // Priority table — High priority or no-website, not closed
+  const pri = leads.filter(l=>l.priority==='High'&&!['Closed Won','Closed Lost'].includes(l.status)).slice(0,8);
+  document.getElementById('priority-tb').innerHTML = pri.length ? pri.map(l=>`
+    <tr onclick="openEdit(${l.id})">
+      <td class="tname">${esc(l.name)}${l.owner?`<div class="tmuted">${esc(l.owner)}</div>`:''}</td>
+      <td><span class="badge ${ic(l.industry)}">${iEmoji(l.industry)} ${esc(l.industry)}</span></td>
+      <td class="tphone">${l.phone?`<a href="tel:${l.phone.replace(/\D/g,'')}" onclick="event.stopPropagation()">${esc(l.phone)}</a>`:'<span class="tmuted">—</span>'}</td>
+      <td class="tprob" title="${esc(l.problem)}">${esc(l.problem)}</td>
+      <td><span class="badge ${sc(l.status)}">${esc(l.status)}</span></td>
+      <td><button class="btn btn-g xs" onclick="event.stopPropagation();openEdit(${l.id})">Edit</button></td>
+    </tr>`).join('') : '<tr><td colspan="6"><div class="empty"><div class="eico">✅</div><div class="etitle">No high-priority leads</div></div></td></tr>';
+  // Industry overview
+  ['HVAC','Plumbing','Electrical','Roofing'].forEach((ind,i) => {
+    const il=leads.filter(l=>l.industry===ind);
+    document.getElementById('nb-'+['h','p','e','r'][i]).textContent=il.length;
+  });
+  document.getElementById('nb-all').textContent = leads.length;
+  document.getElementById('ovgrid').innerHTML = ['HVAC','Plumbing','Electrical','Roofing'].map(ind=>{
+    const il=leads.filter(l=>l.industry===ind);
+    return `<div class="ovcard" onclick="indFil('${ind}',null)">
+      <div class="ovind">${iEmoji(ind)} ${ind}</div>
+      <div class="ovstats">
+        <div><div class="ovsv">${il.length}</div><div class="ovsl">Total</div></div>
+        <div><div class="ovsv" style="color:var(--red)">${il.filter(l=>l.hasWebsite==='No').length}</div><div class="ovsl">No Website</div></div>
+        <div><div class="ovsv" style="color:var(--teal)">${il.filter(l=>l.status==='Meeting Booked').length}</div><div class="ovsl">Meetings</div></div>
+        <div><div class="ovsv" style="color:var(--green)">${il.filter(l=>l.status==='Closed Won').length}</div><div class="ovsl">Won</div></div>
+      </div></div>`;
+  }).join('');
+}
+
+// ── RENDER LEADS ──────────────────────────────────────
+function rLeads() {
+  const fl = filtered();
+  document.getElementById('leads-sub').textContent = `${fl.length} lead${fl.length!==1?'s':''}${indF!=='all'?' in '+indF:''}`;
+  document.getElementById('leads-tb').innerHTML = fl.length ? fl.map(l=>`
+    <tr onclick="openEdit(${l.id})">
+      <td><div class="tname">${esc(l.name)}</div>${l.owner?`<div class="tmuted">${esc(l.owner)}</div>`:''}</td>
+      <td><span class="badge ${ic(l.industry)}">${iEmoji(l.industry)} ${esc(l.industry)}</span></td>
+      <td class="tphone">${l.phone?`<a href="tel:${l.phone.replace(/\D/g,'')}" onclick="event.stopPropagation()">${esc(l.phone)}</a>`:'<span class="tmuted">—</span>'}</td>
+      <td><span class="badge ${wc(l.hasWebsite)}">${esc(l.hasWebsite)||'?'}</span></td>
+      <td class="tprob" title="${esc(l.problem)}">${esc(l.problem)}</td>
+      <td><span class="badge ${sc(l.status)}">${esc(l.status)}</span></td>
+      <td class="tmuted">${fmtDate(l.followUp)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-g xs" onclick="event.stopPropagation();openEdit(${l.id})">Edit</button>
+        <button class="btn xs" style="background:var(--redp);color:var(--red);border:1px solid rgba(239,68,68,.2);margin-left:4px" onclick="event.stopPropagation();rmLead(${l.id})">✕</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="8"><div class="empty"><div class="eico">🔍</div><div class="etitle">No leads found</div><div class="esub">Try a different filter</div></div></td></tr>';
+}
+
+// ── RENDER PIPELINE ───────────────────────────────────
+function rPipe() {
+  const stages = ['Not Contacted','Meeting Booked','Proposal Sent','Negotiating','Closed Won'];
+  const stc = {'Not Contacted':{c:'var(--muted)',bg:'rgba(107,127,163,.1)'},'Meeting Booked':{c:'var(--teal)',bg:'var(--tealp)'},'Proposal Sent':{c:'var(--amber)',bg:'var(--amberp)'},'Negotiating':{c:'var(--orange)',bg:'var(--orangep)'},'Closed Won':{c:'var(--green)',bg:'var(--greenp)'}};
+  document.getElementById('pipe-board').innerHTML = stages.map(st=>{
+    const sl=leads.filter(l=>l.status===st); const {c,bg}=stc[st];
+    return `<div class="pcol">
+      <div class="pch"><div class="pclbl">${st}</div><span class="pcnt" style="background:${bg};color:${c}">${sl.length}</span></div>
+      ${sl.map(l=>`<div class="pcard" onclick="openEdit(${l.id})"><div class="pname">${esc(l.name)}</div><div class="pmeta">${iEmoji(l.industry)} ${esc(l.industry)}${l.phone?' · '+esc(l.phone):''}</div></div>`).join('')}
+      ${!sl.length?'<div class="pempty">Empty</div>':''}
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER SCHEDULE ───────────────────────────────────
+function rSched() {
+  const days=['mon','tue','wed','thu','fri','sat','sun'];
+  const labels=['Monday','Tuesday','Wednesday ⚡','Thursday','Friday','Saturday','Sunday 🛠'];
+  let h='<thead><tr><th style="width:90px">Time</th>'+labels.map((l,i)=>`<th class="${i===2?'wd':i===6?'su':''}">${l}</th>`).join('')+'</tr></thead><tbody>';
+  SCHED.forEach(row=>{
+    h+=`<tr><td class="timecol">${esc(row.time)}</td>`;
+    days.forEach((d,i)=>{
+      const v=row[d]||''; const isWork=v==='WORK'||v==='—';
+      const cls=i===2?'wedcell':i===6?'suncell':'';
+      h+=`<td class="${cls}${isWork?' workcell':''}">${isWork?`<span style="opacity:.35">${v}</span>`:esc(v)}</td>`;
+    });
+    h+='</tr>';
+  });
+  document.getElementById('schedtbl').innerHTML=h+'</tbody>';
+}
+
+// ── RENDER LOG ────────────────────────────────────────
+function rLog() {
+  document.getElementById('log-date').value = today();
+  const tl=logData.reduce((a,e)=>a+(e.leads||0),0);
+  const tc=logData.reduce((a,e)=>a+(e.calls||0),0);
+  const tr=logData.reduce((a,e)=>a+(e.revenue||0),0);
+  document.getElementById('log-totals').textContent=`All time: ${tl} leads · ${tc} calls · ${fmt$(tr)} revenue`;
+  document.getElementById('log-list').innerHTML = logData.slice().reverse().slice(0,30).map(e=>`
+    <div class="logcard">
+      <div><div class="logdate">${fmtDate(e.date)}</div><div class="logtype">${esc(e.type)}</div></div>
+      <div>
+        <div class="logstats">
+          <div class="lsi"><div class="lsv">${e.leads||0}</div><div class="lsl">Leads</div></div>
+          <div class="lsi"><div class="lsv">${e.calls||0}</div><div class="lsl">Calls</div></div>
+          <div class="lsi"><div class="lsv">${e.meetings||0}</div><div class="lsl">Meetings</div></div>
+          <div class="lsi"><div class="lsv">${e.visits||0}</div><div class="lsl">Visits</div></div>
+          <div class="lsi"><div class="lsv">${e.closed||0}</div><div class="lsl">Closed</div></div>
+          <div class="lsi"><div class="lsv" style="color:var(--green)">${fmt$(e.revenue)}</div><div class="lsl">Revenue</div></div>
+        </div>
+        ${e.notes?`<div class="lognote">💬 ${esc(e.notes)}</div>`:''}
+      </div>
+    </div>`).join('') || '<div class="empty"><div class="eico">📅</div><div class="etitle">No log entries yet</div></div>';
+}
+
+// ── RENDER INCOME ─────────────────────────────────────
+function rIncome() {
+  const total = clients.reduce((a,c)=>a+(c.amount||0),0);
+  const rets  = clients.filter(c=>c.plan.includes('/mo'));
+  const rec   = rets.reduce((a,c)=>a+(c.plan.includes('149')?149:79),0);
+  document.getElementById('inc-total').textContent   = fmt$(total);
+  document.getElementById('inc-rec').textContent     = fmt$(rec)+'/mo';
+  document.getElementById('inc-rec-sub').textContent = rets.length+' retainer'+(rets.length!==1?'s':'');
+  document.getElementById('inc-annual').textContent  = fmt$(rec*12);
+  document.getElementById('cin-date').value = today();
+  document.getElementById('projgrid').innerHTML = PROJ.map(p=>`
+    <div class="projcard"><div class="projmonth">${p.month}</div><div class="projval">${fmt$(p.total)}</div><div class="projsub">${p.builds} builds · ${p.retainers} retainers</div></div>`).join('');
+  document.getElementById('client-list').innerHTML = clients.length ?
+    clients.slice().reverse().map((c,ri)=>`
+      <div class="clientcard">
+        <div class="cicon">🏢</div>
+        <div><div class="cname">${esc(c.name)}</div><div class="cplan">${esc(c.plan)} · ${fmtDate(c.date)}</div>${c.notes?`<div class="tmuted" style="font-size:11px;margin-top:2px">${esc(c.notes)}</div>`:''}</div>
+        <div class="crev"><div class="crevval">${fmt$(c.amount)}</div><div class="crevlbl">${c.plan.includes('/mo')?'recurring/mo':'one-time'}</div></div>
+        <button class="btn xs" style="background:var(--redp);color:var(--red);border:1px solid rgba(239,68,68,.2)" onclick="rmClient(${clients.length-1-ri})">✕</button>
+      </div>`).join('') : '<div class="empty"><div class="eico">💰</div><div class="etitle">No clients yet — go pitch Barrett!</div></div>';
+}
+
+// ── RENDER CHECKLIST ──────────────────────────────────
+function rCL() {
+  const dk = today();
+  document.getElementById('cl-container').innerHTML = CL.map((sec,si)=>{
+    const done = sec.items.filter((_,ii)=>checks[`${dk}-${si}-${ii}`]).length;
+    const pct  = sec.items.length ? Math.round(done/sec.items.length*100) : 0;
+    return `<div class="clsec">
+      <div class="clhead" onclick="clTog(${si})">
+        <div><div class="clhtitle" style="color:${sec.color}">${esc(sec.section)}</div>
+        <div class="clbar"><div class="clbar-fill" style="width:${pct}%;background:${sec.color}"></div></div></div>
+        <div class="clprog">${done}/${sec.items.length}</div>
+      </div>
+      <div class="clbody" id="clb-${si}">
+        ${sec.items.map((item,ii)=>{
+          const key=`${dk}-${si}-${ii}`, dn=!!checks[key];
+          return `<div class="clitem ${dn?'done':''}" onclick="clCheck('${key}')">
+            <div class="clcheck">${dn?'<span style="color:#fff;font-size:9px;font-weight:700">✓</span>':''}</div>
+            <div class="cltext">${esc(item.task)}</div>
+            <div class="cltarget">${esc(item.target||'')}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function clTog(si) { const b=document.getElementById('clb-'+si); b.style.display=b.style.display==='none'?'':'none'; }
+function clCheck(key) { checks[key]=!checks[key]; set('crm_checks3',checks); rCL(); }
+function resetCL() { if(!confirm('Reset today's checklist?')) return; const dk=today(); Object.keys(checks).filter(k=>k.startsWith(dk)).forEach(k=>delete checks[k]); set('crm_checks3',checks); rCL(); }
+
+// ── LEAD CRUD ─────────────────────────────────────────
+function openAdd() {
+  editId=null;
+  document.getElementById('modal-title').textContent='Add Lead';
+  document.getElementById('del-btn').style.display='none';
+  ['f-name','f-owner','f-phone','f-email','f-prob','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-ind').value='HVAC';
+  document.getElementById('f-web').value='No';
+  document.getElementById('f-stat').value='Not Contacted';
+  document.getElementById('f-meth').value='';
+  document.getElementById('f-date').value='';
+  document.getElementById('f-fup').value='';
+  document.getElementById('f-rev').value=0;
+  document.getElementById('f-pri').value='Normal';
+  document.getElementById('lead-modal').classList.add('on');
+}
+function openEdit(id) {
+  const l=leads.find(x=>x.id===id); if(!l) return;
+  editId=id;
+  document.getElementById('modal-title').textContent='Edit Lead';
+  document.getElementById('del-btn').style.display='';
+  document.getElementById('f-name').value=l.name||'';
+  document.getElementById('f-owner').value=l.owner||'';
+  document.getElementById('f-phone').value=l.phone||'';
+  document.getElementById('f-email').value=l.email||'';
+  document.getElementById('f-ind').value=l.industry||'HVAC';
+  document.getElementById('f-web').value=l.hasWebsite||'No';
+  document.getElementById('f-stat').value=l.status||'Not Contacted';
+  document.getElementById('f-meth').value=l.method||'';
+  document.getElementById('f-date').value=l.dateContacted||'';
+  document.getElementById('f-fup').value=l.followUp||'';
+  document.getElementById('f-rev').value=l.revenue||0;
+  document.getElementById('f-pri').value=l.priority||'Normal';
+  document.getElementById('f-prob').value=l.problem||'';
+  document.getElementById('f-notes').value=l.notes||'';
+  document.getElementById('lead-modal').classList.add('on');
+}
+function saveLead() {
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){toast('Business name is required','err');return;}
+  const data={name,owner:document.getElementById('f-owner').value.trim(),phone:document.getElementById('f-phone').value.trim(),email:document.getElementById('f-email').value.trim(),industry:document.getElementById('f-ind').value,hasWebsite:document.getElementById('f-web').value,status:document.getElementById('f-stat').value,method:document.getElementById('f-meth').value,dateContacted:document.getElementById('f-date').value,followUp:document.getElementById('f-fup').value,revenue:parseFloat(document.getElementById('f-rev').value)||0,priority:document.getElementById('f-pri').value,problem:document.getElementById('f-prob').value.trim(),notes:document.getElementById('f-notes').value.trim()};
+  if(editId){const idx=leads.findIndex(l=>l.id===editId);leads[idx]={...leads[idx],...data};toast('Lead updated ✓');}
+  else{leads.push({id:Date.now(),...data});toast('Lead added ✓');}
+  set('crm_leads3',leads); closeMod(); render();
+}
+function delLead() {
+  if(!editId||!confirm('Delete this lead permanently?'))return;
+  leads=leads.filter(l=>l.id!==editId); set('crm_leads3',leads); closeMod(); render(); toast('Lead deleted');
+}
+function rmLead(id) {
+  if(!confirm('Delete this lead?'))return;
+  leads=leads.filter(l=>l.id!==id); set('crm_leads3',leads); render(); toast('Deleted');
+}
+function closeMod() { document.getElementById('lead-modal').classList.remove('on'); }
+
+// ── LOG ───────────────────────────────────────────────
+function saveLog() {
+  logData.push({date:document.getElementById('log-date').value,type:document.getElementById('log-type').value,leads:+document.getElementById('log-leads').value,calls:+document.getElementById('log-calls').value,meetings:+document.getElementById('log-meet').value,visits:+document.getElementById('log-visits').value,closed:+document.getElementById('log-closed').value,revenue:+document.getElementById('log-rev').value,notes:document.getElementById('log-notes').value.trim()});
+  set('crm_log3',logData);
+  ['log-leads','log-calls','log-meet','log-visits','log-closed','log-rev'].forEach(id=>document.getElementById(id).value=0);
+  document.getElementById('log-notes').value='';
+  rLog(); toast('Log saved ✓');
+}
+
+// ── INCOME ────────────────────────────────────────────
+function addClient() {
+  const name=document.getElementById('cin-name').value.trim();
+  if(!name){toast('Client name required','err');return;}
+  clients.push({name,date:document.getElementById('cin-date').value,plan:document.getElementById('cin-plan').value,amount:+document.getElementById('cin-amount').value||0,notes:document.getElementById('cin-notes').value.trim()});
+  set('crm_clients3',clients);
+  document.getElementById('cin-name').value=''; document.getElementById('cin-amount').value=''; document.getElementById('cin-notes').value='';
+  rIncome(); toast('Client added ✓');
+}
+function rmClient(idx) {
+  if(!confirm('Remove this client?'))return;
+  clients.splice(clients.length-1-idx,1); set('crm_clients3',clients); rIncome();
+}
+
+// ── EXPORT ────────────────────────────────────────────
+function exportCSV() {
+  const hdrs=['Name','Owner','Phone','Email','Industry','Has Website','Problem','Date Contacted','Method','Follow-Up','Revenue','Status','Priority','Notes'];
+  const rows=leads.map(l=>[l.name,l.owner,l.phone,l.email,l.industry,l.hasWebsite,l.problem,l.dateContacted,l.method,l.followUp,l.revenue,l.status,l.priority,l.notes].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`));
+  const csv=[hdrs.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='aman-crm-'+today()+'.csv'; a.click();
+  toast('Exported ✓');
+}
+
+// ── SEARCH ────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', function() {
+  searchQ=this.value.trim();
+  if(searchQ){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById('pg-leads').classList.add('on');curPage='leads';}
+  render();
+});
+
+// ── KEYBOARD ──────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeMod();
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();document.getElementById('searchInput').focus();}
+});
+
+// ── MASTER RENDER ─────────────────────────────────────
+function render() {
+  rDash();
+  if(curPage==='leads')     rLeads();
+  if(curPage==='pipeline')  rPipe();
+  if(curPage==='schedule')  rSched();
+  if(curPage==='log')       rLog();
+  if(curPage==='income')    rIncome();
+  if(curPage==='checklist') rCL();
+}
+
+// Init
+render();
+rSched();
+rCL();
+</script>
+</body>
+</html>
